@@ -1,0 +1,54 @@
+<Window x:Class="MediaLibraryManager.AddFolderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add Monitored Folder"
+        Width="440" Height="315"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Folder to monitor:" FontWeight="SemiBold"/>
+        <TextBlock Grid.Row="1" x:Name="FolderPathText" TextWrapping="Wrap"
+                   Foreground="#555" Margin="0,3,0,0"/>
+
+        <TextBlock Grid.Row="3" Text="Media type:" FontWeight="SemiBold"/>
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,4,0,0">
+            <RadioButton x:Name="MusicRadio" Content="🎵  Music" IsChecked="True"
+                         Margin="0,0,24,0" GroupName="MediaType"/>
+            <RadioButton x:Name="VideoRadio" Content="🎬  Video"
+                         GroupName="MediaType"/>
+        </StackPanel>
+
+        <CheckBox Grid.Row="6" x:Name="RecurseCheck"
+                  Content="Include subfolders" IsChecked="True"/>
+
+        <TextBlock Grid.Row="8" FontWeight="SemiBold">
+            <Run Text="Tag / Label"/>
+            <Run Text=" (optional)" Foreground="#888" FontWeight="Normal"/>
+        </TextBlock>
+        <TextBox Grid.Row="9" x:Name="TagBox" Margin="0,4,0,0" Padding="4,3"
+                 ToolTip="e.g. Movies, TV Shows, Classical, Jazz — used to filter and play a subset"/>
+
+        <StackPanel Grid.Row="11" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Add Folder" Width="100" IsDefault="True"
+                    Click="AddButton_Click" Margin="0,0,8,0"/>
+            <Button Content="Cancel" Width="80" IsCancel="True"
+                    Click="CancelButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
