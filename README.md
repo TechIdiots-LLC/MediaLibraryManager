@@ -1,6 +1,6 @@
 # Media Library Manager
 
-A Windows desktop application for cataloguing and playing your local music and video collections. It monitors folders (including UNC network shares), indexes files into a searchable local database, and generates VLC playlists on demand — all from a clean WPF interface and a system-tray icon.
+A Windows desktop application for cataloging and playing your local music and video collections. It monitors folders (including UNC network shares), indexes files into a searchable local database, and generates VLC playlists on demand — all from a clean WPF interface and a system-tray icon.
 
 ---
 
