@@ -121,6 +121,18 @@ public partial class App : System.Windows.Application
 
         _trayIcon.ContextMenuStrip = menu;
         _trayIcon.DoubleClick += (_, _) => ShowMainWindow();
+        _trayIcon.MouseClick += (_, e) =>
+        {
+            if (e.Button == System.Windows.Forms.MouseButtons.Left)
+            {
+                // Reflect the private ShowContextMenu method via reflection
+                // (NotifyIcon has no public API for programmatic show on left-click)
+                var mi = _trayIcon.GetType()
+                    .GetMethod("ShowContextMenu",
+                        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                mi?.Invoke(_trayIcon, null);
+            }
+        };
     }
 
     /// <summary>

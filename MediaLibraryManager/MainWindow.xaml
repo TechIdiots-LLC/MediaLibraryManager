@@ -218,6 +218,10 @@
                             <Button Content="＋ Add Folder"
                                     Command="{Binding AddFolderCommand}"
                                     Style="{StaticResource AccentButton}"/>
+                            <Button Content="✎ Edit Selected"
+                                    Command="{Binding EditFolderCommand}"
+                                    IsEnabled="{Binding SelectedFolder, Converter={StaticResource NullToBool}}"
+                                    ToolTip="Edit the media type, subfolders, and tags of the selected folder"/>
                             <Button Content="− Remove Selected"
                                     Command="{Binding RemoveFolderCommand}"
                                     Style="{StaticResource DangerButton}"

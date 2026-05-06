@@ -18,8 +18,12 @@ public class MediaFile
     public string? Album { get; set; }
     public double DurationSeconds { get; set; }
 
-    /// <summary>Inherited from the MonitoredFolder tag at index time.</summary>
+    /// <summary>Comma-separated labels inherited from the MonitoredFolder at index time.
+    /// Use <see cref="Tags"/> to get the individual values.</summary>
     public string? Tag { get; set; }
+
+    /// <summary>Individual tags parsed from the comma-separated <see cref="Tag"/> string.</summary>
+    public IReadOnlyList<string> Tags => MonitoredFolder.ParseTags(Tag);
 
     public long FileSize { get; set; }
     public DateTime DateAdded { get; set; } = DateTime.UtcNow;

@@ -123,6 +123,7 @@ public class MainViewModel : INotifyPropertyChanged
     // ── Commands ──────────────────────────────────────────────────────────────
     public AsyncRelayCommand ScanNowCommand { get; }
     public AsyncRelayCommand AddFolderCommand { get; }
+    public AsyncRelayCommand EditFolderCommand { get; }
     public AsyncRelayCommand RemoveFolderCommand { get; }
     public AsyncRelayCommand GenerateMusicPlaylistCommand { get; }
     public AsyncRelayCommand GenerateVideoPlaylistCommand { get; }
@@ -145,6 +146,9 @@ public class MainViewModel : INotifyPropertyChanged
 
         ScanNowCommand = new AsyncRelayCommand(ScanNowAsync, () => !IsIndexing);
         AddFolderCommand = new AsyncRelayCommand(AddFolderAsync);
+        EditFolderCommand = new AsyncRelayCommand(
+            _ => EditFolderAsync(),
+            _ => SelectedFolder != null);
         RemoveFolderCommand = new AsyncRelayCommand(
             _ => RemoveFolderAsync(),
             _ => SelectedFolder != null);
@@ -260,7 +264,7 @@ public class MainViewModel : INotifyPropertyChanged
         var filtered = _allMusic.AsEnumerable();
 
         if (_selectedMusicTag != AllTagsSentinel)
-            filtered = filtered.Where(f => f.Tag == _selectedMusicTag);
+            filtered = filtered.Where(f => f.Tags.Contains(_selectedMusicTag, StringComparer.OrdinalIgnoreCase));
 
         if (!string.IsNullOrEmpty(q))
             filtered = filtered.Where(f =>
@@ -277,7 +281,7 @@ public class MainViewModel : INotifyPropertyChanged
         var filtered = _allVideo.AsEnumerable();
 
         if (_selectedVideoTag != AllTagsSentinel)
-            filtered = filtered.Where(f => f.Tag == _selectedVideoTag);
+            filtered = filtered.Where(f => f.Tags.Contains(_selectedVideoTag, StringComparer.OrdinalIgnoreCase));
 
         if (!string.IsNullOrEmpty(q))
             filtered = filtered.Where(f => ContainsCI(f.Title, q) || ContainsCI(f.FileName, q));
@@ -312,10 +316,10 @@ public class MainViewModel : INotifyPropertyChanged
                 selected = AllTagsSentinel;
         }
 
-        Rebuild(MusicTags, _allMusic.Select(f => f.Tag), ref _selectedMusicTag);
+        Rebuild(MusicTags, _allMusic.SelectMany(f => f.Tags), ref _selectedMusicTag);
         OnPropertyChanged(nameof(SelectedMusicTag));
 
-        Rebuild(VideoTags, _allVideo.Select(f => f.Tag), ref _selectedVideoTag);
+        Rebuild(VideoTags, _allVideo.SelectMany(f => f.Tags), ref _selectedVideoTag);
         OnPropertyChanged(nameof(SelectedVideoTag));
     }
 
@@ -351,6 +355,26 @@ public class MainViewModel : INotifyPropertyChanged
         // Kick off scan in the background — the dialog closes and the button
         // re-enables immediately so the user can add more folders while scanning.
         FireAndForgetScan();
+    }
+
+    private async Task EditFolderAsync()
+    {
+        if (SelectedFolder == null) return;
+
+        var dialog = new AddFolderWindow(SelectedFolder)
+        {
+            Owner = WpfApplication.Current.MainWindow
+        };
+        if (dialog.ShowDialog() != true) return;
+
+        await _library.UpdateMonitoredFolderAsync(
+            SelectedFolder.Id,
+            dialog.SelectedMediaType,
+            dialog.RecurseSubfolders,
+            dialog.FolderTag);
+
+        await RefreshFoldersAsync();
+        await RefreshLibraryAsync();
     }
 
     private async Task RemoveFolderAsync()
@@ -407,7 +431,7 @@ public class MainViewModel : INotifyPropertyChanged
             var source = mediaType == MediaType.Music ? _allMusic : _allVideo;
             var files = string.IsNullOrEmpty(tag)
                 ? (IEnumerable<MediaFile>)source
-                : source.Where(f => string.Equals(f.Tag, tag, StringComparison.OrdinalIgnoreCase));
+                : source.Where(f => f.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase));
             await GeneratePlaylistAsync(files, shuffle);
         });
     }
